@@ -1,11 +1,11 @@
 <?php
 session_start();
 
-$nama = trim($_POST['nama']);
-$telefon = trim($_POST['telefon']);
-$email = trim($_POST['email']);
-$jawatan = trim($_POST['jawatan']);
-$kelayakan = trim($_POST['kelayakan']);
+$nama      = trim($_POST['nama'] ?? '');
+$telefon   = trim($_POST['telefon'] ?? '');
+$email     = trim($_POST['email'] ?? '');
+$jawatan   = trim($_POST['jawatan'] ?? '');
+$kelayakan = trim($_POST['kelayakan'] ?? '');
 
 $error = [];
 
@@ -64,22 +64,48 @@ $conn = new mysqli(
 
 if (!$conn->connect_error)
 {
-    $stmt = $conn->prepare(
-        "INSERT INTO permohonan
-        (nama, telefon, email, jawatan, kelayakan)
-        VALUES (?, ?, ?, ?, ?)"
-    );
+    $id = $_SESSION['permohonan_id'] ?? null;
 
-    $stmt->bind_param(
-        "sssss",
-        $nama,
-        $telefon,
-        $email,
-        $jawatan,
-        $kelayakan
-    );
+    if ($id) {
+        // Rekod sudah ada → UPDATE
+        $stmt = $conn->prepare(
+            "UPDATE permohonan
+             SET nama = ?, telefon = ?, email = ?, jawatan = ?, kelayakan = ?
+             WHERE id = ?"
+        );
 
-    $stmt->execute();
+        $stmt->bind_param(
+            "sssssi",
+            $nama,
+            $telefon,
+            $email,
+            $jawatan,
+            $kelayakan,
+            $id
+        );
+
+        $stmt->execute();
+    } else {
+        // Belum ada → INSERT, kemudian simpan id dalam session
+        $stmt = $conn->prepare(
+            "INSERT INTO permohonan
+            (nama, telefon, email, jawatan, kelayakan)
+            VALUES (?, ?, ?, ?, ?)"
+        );
+
+        $stmt->bind_param(
+            "sssss",
+            $nama,
+            $telefon,
+            $email,
+            $jawatan,
+            $kelayakan
+        );
+
+        $stmt->execute();
+
+        $_SESSION['permohonan_id'] = $conn->insert_id;
+    }
 
     $stmt->close();
     $conn->close();

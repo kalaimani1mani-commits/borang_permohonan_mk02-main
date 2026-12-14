@@ -38,6 +38,8 @@ elseif ($jenis == "cookies") {
 
 elseif ($jenis == "mysql") {
 
+    $id = $_SESSION['permohonan_id'] ?? 0;
+
     $conn = new mysqli(
         "localhost",
         "root",
@@ -45,16 +47,16 @@ elseif ($jenis == "mysql") {
         "borang_kerja"
     );
 
-    if (!$conn->connect_error) {
+    if (!$conn->connect_error && $id) {
 
-        $result = $conn->query(
-        "SELECT * FROM permohonan
-         ORDER BY id DESC
-         LIMIT 1");
+        $stmt = $conn->prepare(
+            "SELECT * FROM permohonan WHERE id = ?"
+        );
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $result = $stmt->get_result();
 
-        if ($result->num_rows > 0) {
-
-            $row = $result->fetch_assoc();
+        if ($row = $result->fetch_assoc()) {
 
             $nama = $row['nama'];
             $telefon = $row['telefon'];
@@ -63,8 +65,8 @@ elseif ($jenis == "mysql") {
             $kelayakan = $row['kelayakan'];
         }
 
+        $stmt->close();
         $conn->close();
     }
 }
 
-require 'borang.view.php';
