@@ -38,8 +38,6 @@ elseif ($jenis == "cookies") {
 
 elseif ($jenis == "mysql") {
 
-    $id = $_SESSION['permohonan_id'] ?? 0;
-
     $conn = new mysqli(
         "localhost",
         "root",
@@ -47,16 +45,16 @@ elseif ($jenis == "mysql") {
         "borang_kerja"
     );
 
-    if (!$conn->connect_error && $id) {
+    if (!$conn->connect_error) {
 
-        $stmt = $conn->prepare(
-            "SELECT * FROM permohonan WHERE id = ?"
+        // Ambil rekod pertama (satu-satunya) dalam jadual
+        $result = $conn->query(
+            "SELECT * FROM permohonan ORDER BY id ASC LIMIT 1"
         );
-        $stmt->bind_param("i", $id);
-        $stmt->execute();
-        $result = $stmt->get_result();
 
-        if ($row = $result->fetch_assoc()) {
+        if ($result && $result->num_rows > 0) {
+
+            $row = $result->fetch_assoc();
 
             $nama = $row['nama'];
             $telefon = $row['telefon'];
@@ -65,7 +63,6 @@ elseif ($jenis == "mysql") {
             $kelayakan = $row['kelayakan'];
         }
 
-        $stmt->close();
         $conn->close();
     }
 }
