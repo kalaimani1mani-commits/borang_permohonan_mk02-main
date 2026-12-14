@@ -94,7 +94,7 @@ setcookie(
 
 // Semak rekod sedia ada dalam MySQL
 $check = $conn->query(
-    "SELECT id FROM permohonan_cuti ORDER BY id ASC LIMIT 1"
+    "SELECT id FROM permohonan_Kerja_Hutan ORDER BY id ASC LIMIT 1"
 );
 
 // Pastikan query berjaya
