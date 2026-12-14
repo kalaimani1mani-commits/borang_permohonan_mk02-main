@@ -1,85 +1,107 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Borang Permohonan Kerja Hutan</title>
 
-    <link rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang Permohonan Kerja Hutan </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="bg-light">
 
-<div class="container mt-5">
+<div class="container py-4">
 
-    <div class="text-end mb-3">
-        <a href="index.php?jenis=session">[Session]</a>
-        <a href="index.php?jenis=cookies">[Cookies]</a>
-        <a href="index.php?jenis=mysql">[MySQL]</a>
+    <div class="d-flex justify-content-end gap-2 mb-4">
+        <a href="index.php?view=session" class="btn btn-primary">Session</a>
+        <a href="index.php?view=cookies" class="btn btn-primary">Cookies</a>
+        <a href="index.php?view=mysql" class="btn btn-primary">MySQL</a>
     </div>
 
-    <h2 class="mb-4">Borang Permohonan Kerja Hutan</h2>
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
 
-    <?php if($success != '') { ?>
-        <div class="alert alert-success">
-            <?php echo $success; ?>
+            <h3 class="text-center mb-4">Borang Permohonan Kerja Hutan </h3>
+
+            <?php if ($success !== ""): ?>
+                <div class="alert alert-success">
+                    <?= e($success) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($view === "session"): ?>
+                <p class="text-muted">Paparan data daripada Session.</p>
+            <?php elseif ($view === "cookies"): ?>
+                <p class="text-muted">Paparan data daripada Cookies.</p>
+            <?php else: ?>
+                <p class="text-muted">Paparan data daripada MySQL.</p>
+            <?php endif; ?>
+
+            <form action="proses.php" method="POST" novalidate>
+
+                <input type="hidden" name="paparan" value="<?= e($view) ?>">
+
+                <div class="mb-3">
+                    <label class="form-label">Nama Penuh <span class="text-danger">*</span></label>
+                    <input type="text" name="nama" class="form-control"
+                           value="<?= e($data["nama"]) ?>">
+                    <?php if (isset($errors["nama"])): ?>
+                        <div class="text-danger small"><?= e($errors["nama"]) ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">No. Telefon <span class="text-danger">*</span></label>
+                    <input type="text" name="no_Telefon" class="form-control"
+                           value="<?= e($data["no_Telefon"]) ?>">
+                    <?php if (isset($errors["no_Telefon"])): ?>
+                        <div class="text-danger small"><?= e($errors["no_Telefon"]) ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Umur <span class="text-danger">*</span></label>
+                    <input type="text" name="Umur" class="form-control"
+                           value="<?= e($data["Umur"]) ?>">
+                    <?php if (isset($errors["Umur"])): ?>
+                        <div class="text-danger small"><?= e($errors["Umur"]) ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Tarikh Mula Kerja <span class="text-danger">*</span></label>
+                    <input type="date" name="tarikh_mula" class="form-control"
+                           value="<?= e($data["tarikh_mula"]) ?>">
+                    <?php if (isset($errors["tarikh_mula"])): ?>
+                        <div class="text-danger small"><?= e($errors["tarikh_mula"]) ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Tarikh Akhir Kerja <span class="text-danger">*</span></label>
+                    <input type="date" name="tarikh_akhir" class="form-control"
+                           value="<?= e($data["tarikh_akhir"]) ?>">
+                    <?php if (isset($errors["tarikh_akhir"])): ?>
+                        <div class="text-danger small"><?= e($errors["tarikh_akhir"]) ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Sebab Permohonan <span class="text-danger">*</span></label>
+                    <textarea name="sebab" class="form-control" rows="3"><?= e($data["sebab"]) ?></textarea>
+                    <?php if (isset($errors["sebab"])): ?>
+                        <div class="text-danger small"><?= e($errors["sebab"]) ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success px-5">Submit</button>
+                </div>
+
+            </form>
+
         </div>
-    <?php } ?>
-
-    <form action="proses.php" method="POST">
-
-        <div class="mb-3">
-            <label>Nama</label>
-            <input type="text" name="nama" class="form-control"
-                   value="<?php echo htmlspecialchars($nama); ?>">
-            <small class="text-danger"><?php echo $error['nama'] ?? ''; ?></small>
-        </div>
-
-        <div class="mb-3">
-            <label>No Telefon</label>
-            <input type="text" name="telefon" class="form-control"
-                   value="<?php echo htmlspecialchars($telefon); ?>">
-            <small class="text-danger"><?php echo $error['telefon'] ?? ''; ?></small>
-        </div>
-
-        <div class="mb-3">
-            <label>Email</label>
-            <input type="email" name="email" class="form-control"
-                   value="<?php echo htmlspecialchars($email); ?>">
-            <small class="text-danger"><?php echo $error['email'] ?? ''; ?></small>
-        </div>
-
-        <div class="mb-3">
-            <label>Jawatan Yang Dimohon</label>
-            <input type="text" name="jawatan" class="form-control"
-                   value="<?php echo htmlspecialchars($jawatan); ?>">
-            <small class="text-danger"><?php echo $error['jawatan'] ?? ''; ?></small>
-        </div>
-
-        <div class="mb-3">
-            <label>Kelayakan Akademik</label>
-
-            <select name="kelayakan" class="form-select">
-                <option value="">Pilih</option>
-                <option value="SPM" <?php if($kelayakan=="SPM") echo "selected"; ?>>SPM</option>
-                <option value="Diploma" <?php if($kelayakan=="Diploma") echo "selected"; ?>>Diploma</option>
-                <option value="Ijazah" <?php if($kelayakan=="Ijazah") echo "selected"; ?>>Ijazah</option>
-            </select>
-
-            <small class="text-danger"><?php echo $error['kelayakan'] ?? ''; ?></small>
-        </div>
-
-        <button type="submit" class="btn btn-primary w-100">
-            Hantar Permohonan
-        </button>
-
-    </form>
-
-    <hr>
-
-    <p><b>Session:</b> Data hilang selepas tutup browser.</p>
-    <p><b>Cookies:</b> Data hilang selepas 5 minit.</p>
-    <p><b>MySQL:</b> Data kekal dalam database.</p>
-
+    </div>
 </div>
 
 </body>

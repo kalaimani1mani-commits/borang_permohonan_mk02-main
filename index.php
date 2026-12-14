@@ -1,70 +1,77 @@
+
 <?php
 session_start();
 
-$error = $_SESSION['error'] ?? [];
-unset($_SESSION['error']);
+$conn = new mysqli("localhost", "root", "", "Taman_Hutan");
+$conn->set_charset("utf8mb4");
 
-$success = $_SESSION['success'] ?? '';
-unset($_SESSION['success']);
+if ($conn->connect_error) {
+    die("Sambungan MySQL gagal: " . $conn->connect_error);
+}
 
-$jenis = $_GET['jenis'] ?? '';
+function e($value) {
+    return htmlspecialchars((string)($value ?? ""), ENT_QUOTES, "UTF-8");
+}
 
-$nama = '';
-$telefon = '';
-$email = '';
-$jawatan = '';
-$kelayakan = '';
+$view = $_GET["view"] ?? "session";
 
-if ($jenis == "session") {
+if (!in_array($view, ["session", "cookies", "mysql"], true)) {
+    $view = "session";
+}
 
-    if (isset($_SESSION['permohonan'])) {
+$data = [
+    "nama" => "",
+    "no_Telefon" => "",
+    "Umur" => "",
+    "tarikh_mula" => "",
+    "tarikh_akhir" => "",
+    "sebab" => ""
+];
 
-        $nama = $_SESSION['permohonan']['nama'];
-        $telefon = $_SESSION['permohonan']['telefon'];
-        $email = $_SESSION['permohonan']['email'];
-        $jawatan = $_SESSION['permohonan']['jawatan'];
-        $kelayakan = $_SESSION['permohonan']['kelayakan'];
+// Paparan Session
+if ($view === "session" && isset($_SESSION["permohonan"])) {
+    $data = array_merge($data, $_SESSION["permohonan"]);
+}
+
+// Paparan Cookies
+if ($view === "cookies" && isset($_COOKIE["permohonan"])) {
+    $cookieData = json_decode($_COOKIE["permohonan"], true);
+
+    if (is_array($cookieData)) {
+        $data = array_merge($data, $cookieData);
     }
 }
 
-elseif ($jenis == "cookies") {
-
-    $nama = $_COOKIE['nama'] ?? '';
-    $telefon = $_COOKIE['telefon'] ?? '';
-    $email = $_COOKIE['email'] ?? '';
-    $jawatan = $_COOKIE['jawatan'] ?? '';
-    $kelayakan = $_COOKIE['kelayakan'] ?? '';
-}
-
-elseif ($jenis == "mysql") {
-
-    $conn = new mysqli(
-        "localhost",
-        "root",
-        "",
-        "borang_kerja"
+// Paparan MySQL
+if ($view === "mysql") {
+    $result = $conn->query(
+        "SELECT * FROM permohonan_kerja_hutan ORDER BY id ASC LIMIT 1"
     );
 
-    if (!$conn->connect_error) {
-
-        // Ambil rekod pertama (satu-satunya) dalam jadual
-        $result = $conn->query(
-            "SELECT * FROM permohonan ORDER BY id ASC LIMIT 1"
-        );
-
-        if ($result && $result->num_rows > 0) {
-
-            $row = $result->fetch_assoc();
-
-            $nama = $row['nama'];
-            $telefon = $row['telefon'];
-            $email = $row['email'];
-            $jawatan = $row['jawatan'];
-            $kelayakan = $row['kelayakan'];
-        }
-
-        $conn->close();
+    if (!$result) {
+        die("Ralat MySQL: " . $conn->error);
     }
+
+    if ($result->num_rows > 0) {
+        $data = array_merge($data, $result->fetch_assoc());
+    }
+}
+
+// Ambil mesej ralat dan data lama
+$errors = $_SESSION["errors"] ?? [];
+$old = $_SESSION["old"] ?? [];
+$success = $_SESSION["success"] ?? "";
+
+unset(
+    $_SESSION["errors"],
+    $_SESSION["old"],
+    $_SESSION["success"]
+);
+
+if (!empty($old)) {
+    $data = array_merge($data, $old);
 }
 
 require 'borang.view.php';
+
+$conn->close();
