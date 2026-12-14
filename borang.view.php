@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borang Permohonan Kerja Hutan </title>
+    <title>Borang Permohonan Kerja Hutan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
@@ -21,20 +20,12 @@
     <div class="card shadow-sm">
         <div class="card-body p-4">
 
-            <h3 class="text-center mb-4">Borang Permohonan Kerja Hutan </h3>
+            <h3 class="text-center mb-4">Borang Permohonan Kerja Hutan</h3>
 
             <?php if ($success !== ""): ?>
                 <div class="alert alert-success">
                     <?= e($success) ?>
                 </div>
-            <?php endif; ?>
-
-            <?php if ($view === "session"): ?>
-                <p class="text-muted">Paparan data daripada Session.</p>
-            <?php elseif ($view === "cookies"): ?>
-                <p class="text-muted">Paparan data daripada Cookies.</p>
-            <?php else: ?>
-                <p class="text-muted">Paparan data daripada MySQL.</p>
             <?php endif; ?>
 
             <form action="proses.php" method="POST" novalidate>
@@ -61,7 +52,7 @@
 
                 <div class="mb-3">
                     <label class="form-label">Umur <span class="text-danger">*</span></label>
-                    <input type="text" name="Umur" class="form-control"
+                    <input type="number" name="Umur" class="form-control" min="18" max="65"
                            value="<?= e($data["Umur"]) ?>">
                     <?php if (isset($errors["Umur"])): ?>
                         <div class="text-danger small"><?= e($errors["Umur"]) ?></div>
