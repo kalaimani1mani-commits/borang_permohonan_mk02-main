@@ -67,3 +67,4 @@ elseif ($jenis == "mysql") {
     }
 }
 
+require 'borang.view.php';
