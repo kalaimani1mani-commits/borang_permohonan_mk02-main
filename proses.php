@@ -49,11 +49,11 @@ if ($data["Umur"] === "") {
 }
 
 if ($data["tarikh_mula"] === "") {
-    $errors["tarikh_mula"] = "Sila pilih tarikh mula cuti.";
+    $errors["tarikh_mula"] = "Sila pilih tarikh mula kerja.";
 }
 
 if ($data["tarikh_akhir"] === "") {
-    $errors["tarikh_akhir"] = "Sila pilih tarikh akhir cuti.";
+    $errors["tarikh_akhir"] = "Sila pilih tarikh akhir kerja.";
 }
 
 if ($data["sebab"] === "") {
