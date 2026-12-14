@@ -45,8 +45,10 @@ $data = [
     'kelayakan' => $kelayakan
 ];
 
+// Session
 $_SESSION['permohonan'] = $data;
 
+// Cookies (5 minit)
 $expiration = time() + (5 * 60);
 
 setcookie("nama", $nama, $expiration, "/");
@@ -55,6 +57,7 @@ setcookie("email", $email, $expiration, "/");
 setcookie("jawatan", $jawatan, $expiration, "/");
 setcookie("kelayakan", $kelayakan, $expiration, "/");
 
+// MySQL (hanya 1 rekod)
 $conn = new mysqli(
     "localhost",
     "root",
@@ -64,10 +67,17 @@ $conn = new mysqli(
 
 if (!$conn->connect_error)
 {
-    $id = $_SESSION['permohonan_id'] ?? null;
+    // Semak jadual: adakah sudah ada rekod?
+    $result = $conn->query(
+        "SELECT id FROM permohonan ORDER BY id ASC LIMIT 1"
+    );
 
-    if ($id) {
+    if ($result && $result->num_rows > 0) {
+
         // Rekod sudah ada → UPDATE
+        $row = $result->fetch_assoc();
+        $id = (int) $row['id'];
+
         $stmt = $conn->prepare(
             "UPDATE permohonan
              SET nama = ?, telefon = ?, email = ?, jawatan = ?, kelayakan = ?
@@ -84,9 +94,9 @@ if (!$conn->connect_error)
             $id
         );
 
-        $stmt->execute();
     } else {
-        // Belum ada → INSERT, kemudian simpan id dalam session
+
+        // Jadual kosong → INSERT
         $stmt = $conn->prepare(
             "INSERT INTO permohonan
             (nama, telefon, email, jawatan, kelayakan)
@@ -101,12 +111,9 @@ if (!$conn->connect_error)
             $jawatan,
             $kelayakan
         );
-
-        $stmt->execute();
-
-        $_SESSION['permohonan_id'] = $conn->insert_id;
     }
 
+    $stmt->execute();
     $stmt->close();
     $conn->close();
 }

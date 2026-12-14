@@ -1,125 +1,86 @@
-<?php
-session_start();
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Borang Permohonan Kerja Hutan</title>
 
-$nama      = trim($_POST['nama'] ?? '');
-$telefon   = trim($_POST['telefon'] ?? '');
-$email     = trim($_POST['email'] ?? '');
-$jawatan   = trim($_POST['jawatan'] ?? '');
-$kelayakan = trim($_POST['kelayakan'] ?? '');
+    <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
 
-$error = [];
+<body>
 
-if(empty($nama)){
-    $error['nama'] = "*Sila masukkan nama.";
-}
+<div class="container mt-5">
 
-if(empty($telefon)){
-    $error['telefon'] = "*Sila masukkan nombor telefon.";
-}
+    <div class="text-end mb-3">
+        <a href="index.php?jenis=session">[Session]</a>
+        <a href="index.php?jenis=cookies">[Cookies]</a>
+        <a href="index.php?jenis=mysql">[MySQL]</a>
+    </div>
 
-if(empty($email)){
-    $error['email'] = "*Sila masukkan email.";
-}
+    <h2 class="mb-4">Borang Permohonan Kerja Hutan</h2>
 
-if(empty($jawatan)){
-    $error['jawatan'] = "*Sila masukkan jawatan.";
-}
+    <?php if($success != '') { ?>
+        <div class="alert alert-success">
+            <?php echo $success; ?>
+        </div>
+    <?php } ?>
 
-if(empty($kelayakan)){
-    $error['kelayakan'] = "*Sila pilih kelayakan akademik.";
-}
+    <form action="proses.php" method="POST">
 
-if(!empty($error))
-{
-    $_SESSION['error'] = $error;
+        <div class="mb-3">
+            <label>Nama</label>
+            <input type="text" name="nama" class="form-control"
+                   value="<?php echo htmlspecialchars($nama); ?>">
+            <small class="text-danger"><?php echo $error['nama'] ?? ''; ?></small>
+        </div>
 
-    header("Location:index.php");
-    exit();
-}
+        <div class="mb-3">
+            <label>No Telefon</label>
+            <input type="text" name="telefon" class="form-control"
+                   value="<?php echo htmlspecialchars($telefon); ?>">
+            <small class="text-danger"><?php echo $error['telefon'] ?? ''; ?></small>
+        </div>
 
-$data = [
-    'nama' => $nama,
-    'telefon' => $telefon,
-    'email' => $email,
-    'jawatan' => $jawatan,
-    'kelayakan' => $kelayakan
-];
+        <div class="mb-3">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control"
+                   value="<?php echo htmlspecialchars($email); ?>">
+            <small class="text-danger"><?php echo $error['email'] ?? ''; ?></small>
+        </div>
 
-// Session
-$_SESSION['permohonan'] = $data;
+        <div class="mb-3">
+            <label>Jawatan Yang Dimohon</label>
+            <input type="text" name="jawatan" class="form-control"
+                   value="<?php echo htmlspecialchars($jawatan); ?>">
+            <small class="text-danger"><?php echo $error['jawatan'] ?? ''; ?></small>
+        </div>
 
-// Cookies (5 minit)
-$expiration = time() + (5 * 60);
+        <div class="mb-3">
+            <label>Kelayakan Akademik</label>
 
-setcookie("nama", $nama, $expiration, "/");
-setcookie("telefon", $telefon, $expiration, "/");
-setcookie("email", $email, $expiration, "/");
-setcookie("jawatan", $jawatan, $expiration, "/");
-setcookie("kelayakan", $kelayakan, $expiration, "/");
+            <select name="kelayakan" class="form-select">
+                <option value="">Pilih</option>
+                <option value="SPM" <?php if($kelayakan=="SPM") echo "selected"; ?>>SPM</option>
+                <option value="Diploma" <?php if($kelayakan=="Diploma") echo "selected"; ?>>Diploma</option>
+                <option value="Ijazah" <?php if($kelayakan=="Ijazah") echo "selected"; ?>>Ijazah</option>
+            </select>
 
-// MySQL (hanya 1 rekod)
-$conn = new mysqli(
-    "localhost",
-    "root",
-    "",
-    "borang_kerja"
-);
+            <small class="text-danger"><?php echo $error['kelayakan'] ?? ''; ?></small>
+        </div>
 
-if (!$conn->connect_error)
-{
-    // Semak sama ada sudah ada rekod dalam jadual
-    $result = $conn->query(
-        "SELECT id FROM permohonan ORDER BY id ASC LIMIT 1"
-    );
+        <button type="submit" class="btn btn-primary w-100">
+            Hantar Permohonan
+        </button>
 
-    if ($result && $result->num_rows > 0) {
+    </form>
 
-        // Rekod sudah ada → UPDATE
-        $row = $result->fetch_assoc();
-        $id = (int) $row['id'];
+    <hr>
 
-        $stmt = $conn->prepare(
-            "UPDATE permohonan
-             SET nama = ?, telefon = ?, email = ?, jawatan = ?, kelayakan = ?
-             WHERE id = ?"
-        );
+    <p><b>Session:</b> Data hilang selepas tutup browser.</p>
+    <p><b>Cookies:</b> Data hilang selepas 5 minit.</p>
+    <p><b>MySQL:</b> Data kekal dalam database.</p>
 
-        $stmt->bind_param(
-            "sssssi",
-            $nama,
-            $telefon,
-            $email,
-            $jawatan,
-            $kelayakan,
-            $id
-        );
+</div>
 
-    } else {
-
-        // Jadual kosong → INSERT
-        $stmt = $conn->prepare(
-            "INSERT INTO permohonan
-            (nama, telefon, email, jawatan, kelayakan)
-            VALUES (?, ?, ?, ?, ?)"
-        );
-
-        $stmt->bind_param(
-            "sssss",
-            $nama,
-            $telefon,
-            $email,
-            $jawatan,
-            $kelayakan
-        );
-    }
-
-    $stmt->execute();
-    $stmt->close();
-    $conn->close();
-}
-
-$_SESSION['success'] = "Permohonan berjaya dihantar.";
-
-header("Location:index.php?jenis=session");
-exit();
-?>
+</body>
+</html>
