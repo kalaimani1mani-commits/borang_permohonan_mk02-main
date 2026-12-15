@@ -1,174 +1,131 @@
-
 <?php
 session_start();
 
-// Sambungan MySQL
-$conn = new mysqli("localhost", "root", "", "Taman_Hutan");
-$conn->set_charset("utf8mb4");
-
-if ($conn->connect_error) {
-    die("Sambungan MySQL gagal: " . $conn->connect_error);
+$conn = mysqli_connect("localhost", "root", "", "db_permohonan");
+if (!$conn) {
+    die("Sambungan database gagal: " . mysqli_connect_error());
 }
+mysqli_set_charset($conn, "utf8mb4");
 
-// Pastikan borang dihantar menggunakan POST
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
+if (isset($_POST['papar'])) {
+    $pilihan = $_POST['papar'];
+    $fields = ['name', 'ic', 'emel'];
+    $data = [];
+
+    if ($pilihan === 'session') {
+        foreach ($fields as $field) {
+            $data[$field] = $_SESSION[$field] ?? '';
+        }
+        $_SESSION['message'] = "Data berjaya dipaparkan daripada Session.";
+    } elseif ($pilihan === 'cookies') {
+        foreach ($fields as $field) {
+            $data[$field] = $_COOKIE[$field] ?? '';
+        }
+        $_SESSION['message'] = "Data berjaya dipaparkan daripada Cookies.";
+    } elseif ($pilihan === 'mysql') {
+        $result = mysqli_query($conn, "SELECT name, ic, emel FROM permohonan ORDER BY id DESC LIMIT 1");
+        if ($result && ($row = mysqli_fetch_assoc($result))) {
+            foreach ($fields as $field) {
+                $data[$field] = $row[$field] ?? '';
+            }
+            $_SESSION['message'] = "Data berjaya dipaparkan daripada MySQL.";
+        } else {
+            $_SESSION['message'] = "Tiada rekod dijumpai dalam MySQL.";
+        }
+    } else {
+        $_SESSION['message'] = "Pilihan tidak sah.";
+    }
+
+    foreach ($fields as $field) {
+        $_SESSION['paparan_' . $field] = $data[$field] ?? '';
+    }
+
+    mysqli_close($conn);
     header("Location: index.php");
     exit();
 }
 
-// Ambil data daripada borang
-$data = [
-    "nama" => trim($_POST["nama"] ?? ""),
-    "no_Telefon" => trim($_POST["no_Telefon"] ?? ""),
-    "Umur" => trim($_POST["Umur"] ?? ""),
-    "tarikh_mula" => trim($_POST["tarikh_mula"] ?? ""),
-    "tarikh_akhir" => trim($_POST["tarikh_akhir"] ?? ""),
-    "sebab" => trim($_POST["sebab"] ?? "")
-];
 
-// Tentukan paparan
-$paparan = $_POST["paparan"] ?? "session";
+if (isset($_POST['submit'])) {
+    $name = trim($_POST['name'] ?? '');
+    $ic   = trim($_POST['ic'] ?? '');
+    $emel = trim($_POST['emel'] ?? '');
 
-if (!in_array($paparan, ["session", "cookies", "mysql"], true)) {
-    $paparan = "session";
-}
+    $errors = [];
 
-// Validasi data
-$errors = [];
+    if ($name === '') {
+        $errors['name'] = "Please enter your full name";
+    }
 
-if ($data["nama"] === "") {
-    $errors["nama"] = "Sila isi nama penuh.";
-}
+    if ($ic === '') {
+        $errors['ic'] = "Please enter your identity card number";
+    } elseif (!ctype_digit($ic)) {
+        $errors['ic'] = "Identity card number must contain digits only";
+    } elseif (strlen($ic) !== 12) {
+        $errors['ic'] = "Identity card number must be 12 digits";
+    }
 
-if ($data["no_Telefon"] === "") {
-    $errors["no_Telefon"] = "Sila isi nombor telefon.";
-}
+    if ($emel === '') {
+        $errors['emel'] = "Please enter your email";
+    } elseif (!filter_var($emel, FILTER_VALIDATE_EMAIL)) {
+        $errors['emel'] = "Your email is incomplete";
+    }
 
-if ($data["Umur"] === "") {
-    $errors["Umur"] = "Sila isi umur.";
-}
+    if (!empty($errors)) {
+        $_SESSION['errors'] = $errors;
+        $_SESSION['message'] = "Sila lengkapkan maklumat yang diperlukan.";
+        $_SESSION['paparan_name'] = $name;
+        $_SESSION['paparan_ic']   = $ic;
+        $_SESSION['paparan_emel'] = $emel;
 
-if ($data["tarikh_mula"] === "") {
-    $errors["tarikh_mula"] = "Sila pilih tarikh mula kerja.";
-}
+        mysqli_close($conn);
+        header("Location: index.php");
+        exit();
+    }
 
-if ($data["tarikh_akhir"] === "") {
-    $errors["tarikh_akhir"] = "Sila pilih tarikh akhir kerja.";
-}
+    
+    $check = mysqli_query($conn, "SELECT id FROM permohonan ORDER BY id DESC LIMIT 1");
+    $row = $check ? mysqli_fetch_assoc($check) : null;
 
-if ($data["sebab"] === "") {
-    $errors["sebab"] = "Sila isi sebab permohonan.";
-}
+    if ($row) {
+        $id = (int)$row['id'];
+        $sql = "UPDATE permohonan SET name = ?, ic = ?, emel = ? WHERE id = ?";
+        $stmt = mysqli_prepare($conn, $sql);
+        mysqli_stmt_bind_param($stmt, "sssi", $name, $ic, $emel, $id);
+    } else {
+        $sql = "INSERT INTO permohonan (name, ic, emel) VALUES (?, ?, ?)";
+        $stmt = mysqli_prepare($conn, $sql);
+        mysqli_stmt_bind_param($stmt, "sss", $name, $ic, $emel);
+    }
 
-// Semakan susunan tarikh
-if (
-    $data["tarikh_mula"] !== "" &&
-    $data["tarikh_akhir"] !== "" &&
-    $data["tarikh_akhir"] < $data["tarikh_mula"]
-) {
-    $errors["tarikh_akhir"] = "Tarikh akhir mestilah sama atau selepas tarikh mula.";
-}
+    if ($stmt && mysqli_stmt_execute($stmt)) {
+        $_SESSION['name'] = $name;
+        $_SESSION['ic']   = $ic;
+        $_SESSION['emel'] = $emel;
 
-// Jika terdapat ralat
-if (!empty($errors)) {
+        setcookie("name", $name, time() + 60, "/");
+        setcookie("ic", $ic, time() + 60, "/");
+        setcookie("emel", $emel, time() + 60, "/");
 
-    $_SESSION["errors"] = $errors;
-    $_SESSION["old"] = $data;
+        $_SESSION['paparan_name'] = $name;
+        $_SESSION['paparan_ic']   = $ic;
+        $_SESSION['paparan_emel'] = $emel;
 
-    $conn->close();
+        $_SESSION['message'] = "Permohonan berjaya disimpan dan dikemas kini.";
+    } else {
+        $_SESSION['message'] = "Ralat database: " . ($stmt ? mysqli_stmt_error($stmt) : mysqli_error($conn));
+    }
 
-    header("Location: index.php?view=" . urlencode($paparan));
+    if ($stmt) {
+        mysqli_stmt_close($stmt);
+    }
+    mysqli_close($conn);
+
+    header("Location: index.php");
     exit();
 }
 
-// Simpan data ke Session
-$_SESSION["permohonan"] = $data;
-
-// Simpan data ke Cookies selama 60 saat
-setcookie(
-    "permohonan",
-    json_encode($data),
-    time() + 60,
-    "/"
-);
-
-// Semak rekod sedia ada dalam MySQL
-$check = $conn->query(
-    "SELECT id FROM permohonan_Kerja_Hutan ORDER BY id ASC LIMIT 1"
-);
-
-// Pastikan query berjaya
-if (!$check) {
-    die("Ralat MySQL: " . $conn->error);
-}
-
-// Jika rekod sudah wujud, UPDATE
-if ($check->num_rows > 0) {
-
-    $row = $check->fetch_assoc();
-    $id = (int)$row["id"];
-
-    $stmt = $conn->prepare(
-        "UPDATE permohonan_Kerja_Hutan
-         SET nama = ?,
-             no_Telefon = ?,
-             Umur = ?,
-             tarikh_mula = ?,
-             tarikh_akhir = ?,
-             sebab = ?
-         WHERE id = ?"
-    );
-
-    $stmt->bind_param(
-        "ssssssi",
-        $data["nama"],
-        $data["no_Telefon"],
-        $data["Umur"],
-        $data["tarikh_mula"],
-        $data["tarikh_akhir"],
-        $data["sebab"],
-        $id
-    );
-
-    if (!$stmt->execute()) {
-        die("Ralat UPDATE: " . $stmt->error);
-    }
-
-    $stmt->close();
-
-    $_SESSION["success"] = "Data berjaya dikemaskini (UPDATE).";
-
-} else {
-
-    // Jika belum ada rekod, INSERT kali pertama
-    $stmt = $conn->prepare(
-        "INSERT INTO permohonan_Kerja_Hutan
-         (nama, no_Telefon, Umur, tarikh_mula, tarikh_akhir, sebab)
-         VALUES (?, ?, ?, ?, ?, ?)"
-    );
-
-    $stmt->bind_param(
-        "ssssss",
-        $data["nama"],
-        $data["no_Telefon"],
-        $data["Umur"],
-        $data["tarikh_mula"],
-        $data["tarikh_akhir"],
-        $data["sebab"]
-    );
-
-    if (!$stmt->execute()) {
-        die("Ralat INSERT: " . $stmt->error);
-    }
-
-    $stmt->close();
-
-    $_SESSION["success"] = "Data berjaya disimpan (INSERT).";
-}
-
-// Tutup sambungan
-$conn->close();
-
-// Kembali ke paparan asal
-header("Location: index.php?view=" . urlencode($paparan));
+mysqli_close($conn);
+header("Location: index.php");
 exit();

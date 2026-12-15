@@ -1,96 +1,110 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borang Permohonan Kerja Hutan</title>
+    <title>Borang Permohonan Kerja Swasta</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-
 <body class="bg-light">
 
-<div class="container py-4">
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow p-4">
 
-    <div class="d-flex justify-content-end gap-2 mb-4">
-        <a href="index.php?view=session" class="btn btn-primary">Session</a>
-        <a href="index.php?view=cookies" class="btn btn-primary">Cookies</a>
-        <a href="index.php?view=mysql" class="btn btn-primary">MySQL</a>
-    </div>
-
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-
-            <h3 class="text-center mb-4">Borang Permohonan Kerja Hutan</h3>
-
-            <?php if ($success !== ""): ?>
-                <div class="alert alert-success">
-                    <?= e($success) ?>
-                </div>
-            <?php endif; ?>
-
-            <form action="proses.php" method="POST" novalidate>
-
-                <input type="hidden" name="paparan" value="<?= e($view) ?>">
-
-                <div class="mb-3">
-                    <label class="form-label">Nama Penuh <span class="text-danger">*</span></label>
-                    <input type="text" name="nama" class="form-control"
-                           value="<?= e($data["nama"]) ?>">
-                    <?php if (isset($errors["nama"])): ?>
-                        <div class="text-danger small"><?= e($errors["nama"]) ?></div>
-                    <?php endif; ?>
+                <div class="d-flex justify-content-end gap-2 mb-3">
+                    <button type="submit" form="borang" name="papar" value="session" formnovalidate class="btn btn-primary">
+                        Session
+                    </button>
+                    <button type="submit" form="borang" name="papar" value="cookies" formnovalidate class="btn btn-success">
+                        Cookies
+                    </button>
+                    <button type="submit" form="borang" name="papar" value="mysql" formnovalidate class="btn btn-dark">
+                        MySQL
+                    </button>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">No. Telefon <span class="text-danger">*</span></label>
-                    <input type="text" name="no_Telefon" class="form-control"
-                           value="<?= e($data["no_Telefon"]) ?>">
-                    <?php if (isset($errors["no_Telefon"])): ?>
-                        <div class="text-danger small"><?= e($errors["no_Telefon"]) ?></div>
-                    <?php endif; ?>
-                </div>
+                <h2 class="text-center mb-4">Borang Permohonan Kerja Swasta</h2>
 
-                <div class="mb-3">
-                    <label class="form-label">Umur <span class="text-danger">*</span></label>
-                    <input type="number" name="Umur" class="form-control" min="18" max="65"
-                           value="<?= e($data["Umur"]) ?>">
-                    <?php if (isset($errors["Umur"])): ?>
-                        <div class="text-danger small"><?= e($errors["Umur"]) ?></div>
-                    <?php endif; ?>
-                </div>
+                <?php if ($message !== ''): ?>
+                    <div class="alert alert-info">
+                        <?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?>
+                    </div>
+                <?php endif; ?>
 
-                <div class="mb-3">
-                    <label class="form-label">Tarikh Mula Kerja <span class="text-danger">*</span></label>
-                    <input type="date" name="tarikh_mula" class="form-control"
-                           value="<?= e($data["tarikh_mula"]) ?>">
-                    <?php if (isset($errors["tarikh_mula"])): ?>
-                        <div class="text-danger small"><?= e($errors["tarikh_mula"]) ?></div>
-                    <?php endif; ?>
-                </div>
+                <form id="borang" action="proses.php" method="POST" novalidate>
 
-                <div class="mb-3">
-                    <label class="form-label">Tarikh Akhir Kerja <span class="text-danger">*</span></label>
-                    <input type="date" name="tarikh_akhir" class="form-control"
-                           value="<?= e($data["tarikh_akhir"]) ?>">
-                    <?php if (isset($errors["tarikh_akhir"])): ?>
-                        <div class="text-danger small"><?= e($errors["tarikh_akhir"]) ?></div>
-                    <?php endif; ?>
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Full Name <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">:</span>
+                            <input
+                                type="text"
+                                name="name"
+                                class="form-control <?php echo isset($errors['name']) ? 'is-invalid' : ''; ?>"
+                                placeholder="Enter your full name"
+                                value="<?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>"
+                            >
+                        </div>
+                        <?php if (isset($errors['name'])): ?>
+                            <div class="text-danger small mt-1">
+                                <?php echo htmlspecialchars($errors['name'], ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Sebab Permohonan <span class="text-danger">*</span></label>
-                    <textarea name="sebab" class="form-control" rows="3"><?= e($data["sebab"]) ?></textarea>
-                    <?php if (isset($errors["sebab"])): ?>
-                        <div class="text-danger small"><?= e($errors["sebab"]) ?></div>
-                    <?php endif; ?>
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Identity Card Number <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">:</span>
+                            <input
+                                type="text"
+                                name="ic"
+                                class="form-control <?php echo isset($errors['ic']) ? 'is-invalid' : ''; ?>"
+                                placeholder="Example: 030512025543"
+                                value="<?php echo htmlspecialchars($ic, ENT_QUOTES, 'UTF-8'); ?>"
+                            >
+                        </div>
+                        <?php if (isset($errors['ic'])): ?>
+                            <div class="text-danger small mt-1">
+                                <?php echo htmlspecialchars($errors['ic'], ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
 
-                <div class="text-center">
-                    <button type="submit" class="btn btn-success px-5">Submit</button>
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Email <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">:</span>
+                            <input
+                                type="text"
+                                name="emel"
+                                class="form-control <?php echo isset($errors['emel']) ? 'is-invalid' : ''; ?>"
+                                placeholder="Example: name@gmail.com"
+                                value="<?php echo htmlspecialchars($emel, ENT_QUOTES, 'UTF-8'); ?>"
+                            >
+                        </div>
+                        <?php if (isset($errors['emel'])): ?>
+                            <div class="text-danger small mt-1">
+                                <?php echo htmlspecialchars($errors['emel'], ENT_QUOTES, 'UTF-8'); ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
 
-            </form>
+                    <button type="submit" name="submit" class="btn btn-primary w-100">
+                        Submit
+                    </button>
 
+                </form>
+
+            </div>
         </div>
     </div>
 </div>
